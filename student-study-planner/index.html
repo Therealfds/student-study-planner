@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple, private study planner for students. Track homework, deadlines and progress. Your data stays in your browser.">
+  <title>Student Study Planner</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <!-- Apply the saved or system theme before CSS paints to avoid a light-mode flash. -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('studyPlanner.theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (saved !== 'light' && prefersDark)) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch (error) {
+        // Storage may be blocked; script.js handles theme fallback safely.
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <!-- defer: download the script now, run it after the HTML is parsed -->
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="header-text">
+        <p class="eyebrow">Student Study Planner</p>
+        <h1>Stay ahead of every deadline</h1>
+        <p class="tagline">
+          Track homework, tests and projects in one calm place.
+          Everything is saved in your browser and never leaves your device.
+        </p>
+      </div>
+
+      <button type="button" class="theme-toggle" id="theme-toggle">
+        <span aria-hidden="true" class="theme-toggle-icon">&#9680;</span>
+        <span id="theme-toggle-label">Switch to dark mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="wrap">
+    <div class="notice" id="app-notice" role="status" hidden>
+      <p class="notice-text" id="app-notice-text"></p>
+      <button type="button" class="button button-ghost button-small notice-dismiss" id="app-notice-dismiss">
+        Dismiss
+      </button>
+    </div>
+
+    <!-- ================= Dashboard ================= -->
+    <section class="dashboard" aria-labelledby="dashboard-heading">
+      <h2 class="section-heading" id="dashboard-heading">Dashboard</h2>
+
+      <div class="stats-grid">
+        <article class="stat-card" data-stat="total">
+          <p class="stat-label">Total</p>
+          <p class="stat-value" id="stat-total">0</p>
+          <p class="stat-hint">All assignments</p>
+        </article>
+        <article class="stat-card" data-stat="completed">
+          <p class="stat-label">Completed</p>
+          <p class="stat-value" id="stat-completed">0</p>
+          <p class="stat-hint">Finished tasks</p>
+        </article>
+        <article class="stat-card" data-stat="upcoming">
+          <p class="stat-label">Upcoming</p>
+          <p class="stat-value" id="stat-upcoming">0</p>
+          <p class="stat-hint">Due today or later</p>
+        </article>
+        <article class="stat-card" data-stat="overdue">
+          <p class="stat-label">Overdue</p>
+          <p class="stat-value" id="stat-overdue">0</p>
+          <p class="stat-hint">Past the deadline</p>
+        </article>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-header">
+          <h3 id="progress-label">Overall progress</h3>
+          <p class="progress-text" id="progress-text">0% complete</p>
+        </div>
+        <div
+          class="progress"
+          id="progress-bar"
+          role="progressbar"
+          aria-labelledby="progress-label"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p class="progress-hint" id="progress-hint">
+          Add your first assignment to start tracking progress.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= Assignment form ================= -->
+    <section class="card form-card" id="form-card" aria-labelledby="form-heading">
+      <div class="form-header">
+        <h2 class="section-heading" id="form-heading">Add an assignment</h2>
+        <span class="badge editing-badge" id="editing-badge" hidden>Editing mode</span>
+      </div>
+
+      <form id="assignment-form" novalidate>
+        <div class="form-grid">
+          <div class="field field-wide">
+            <div class="field-label-row">
+              <label for="title">Title <span class="required" aria-hidden="true">*</span></label>
+              <span class="char-count" id="title-count" aria-hidden="true">0 / 100</span>
+            </div>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              maxlength="100"
+              autocomplete="off"
+              placeholder="e.g. Chapter 4 questions"
+              aria-describedby="title-error"
+              required
+            >
+            <p class="field-error" id="title-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="subject">Subject <span class="required" aria-hidden="true">*</span></label>
+            <select id="subject" name="subject" aria-describedby="subject-error" required>
+              <option value="">Choose a subject</option>
+            </select>
+            <p class="field-error" id="subject-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="deadline">Deadline <span class="required" aria-hidden="true">*</span></label>
+            <input
+              type="date"
+              id="deadline"
+              name="deadline"
+              min="1900-01-01"
+              max="2100-12-31"
+              aria-describedby="deadline-error"
+              required
+            >
+            <p class="field-error" id="deadline-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="priority">Priority <span class="required" aria-hidden="true">*</span></label>
+            <select id="priority" name="priority" aria-describedby="priority-error" required>
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+            <p class="field-error" id="priority-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field field-wide">
+            <div class="field-label-row">
+              <label for="notes">Notes <span class="optional">(optional)</span></label>
+              <span class="char-count" id="notes-count" aria-hidden="true">0 / 500</span>
+            </div>
+            <textarea
+              id="notes"
+              name="notes"
+              rows="3"
+              maxlength="500"
+              placeholder="Anything useful: page numbers, links to check, questions to ask."
+              aria-describedby="notes-error"
+            ></textarea>
+            <p class="field-error" id="notes-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="button button-primary" id="submit-button">Add assignment</button>
+          <button type="button" class="button button-ghost" id="cancel-edit" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= Assignment list ================= -->
+    <section class="assignments" aria-labelledby="list-heading">
+      <div class="list-header">
+        <div>
+          <h2 class="section-heading" id="list-heading">Your assignments</h2>
+          <p class="list-count" id="list-count">No assignments yet</p>
+        </div>
+        <button type="button" class="button button-danger button-small" id="clear-completed" disabled>
+          Clear completed
+        </button>
+      </div>
+
+      <div class="toolbar" role="search" aria-label="Search and filter assignments">
+        <div class="field field-search">
+          <label for="search">Search title or notes</label>
+          <input type="search" id="search" placeholder="Search title or notes">
+        </div>
+
+        <div class="field">
+          <label for="filter-subject">Subject</label>
+          <select id="filter-subject">
+            <option value="all">All subjects</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-priority">Priority</label>
+          <select id="filter-priority">
+            <option value="all">All priorities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-status">Status</label>
+          <select id="filter-status">
+            <option value="all">All</option>
+            <option value="active">Active</option>
+            <option value="due-today">Due today</option>
+            <option value="overdue">Overdue</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sort">Sort by</label>
+          <select id="sort">
+            <option value="deadline-asc" selected>Deadline (soonest)</option>
+            <option value="deadline-desc">Deadline (latest)</option>
+            <option value="priority-high">Priority (high first)</option>
+            <option value="priority-low">Priority (low first)</option>
+            <option value="title-az">Title (A-Z)</option>
+            <option value="added-newest">Recently added</option>
+          </select>
+        </div>
+
+        <div class="toolbar-actions">
+          <button type="button" class="button button-secondary button-small" id="reset-filters" disabled>
+            Reset filters
+          </button>
+        </div>
+      </div>
+
+      <ul class="assignment-list" id="assignment-list"></ul>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <p class="empty-title" id="empty-title">No assignments yet</p>
+        <p class="empty-text" id="empty-text"></p>
+        <button type="button" class="button button-secondary" id="empty-action">Add an assignment</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built with plain HTML, CSS and JavaScript. No accounts, no tracking, no data leaves your browser.</p>
+    </div>
+  </footer>
+
+  <!-- Accessible confirmation modal used instead of window.confirm() -->
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-content">
+      <h2 class="section-heading" id="confirm-title">Confirm deletion</h2>
+      <p class="confirm-message" id="confirm-message"></p>
+      <div class="confirm-actions">
+        <button type="button" class="button button-ghost" id="confirm-cancel">Cancel</button>
+        <button type="button" class="button button-danger-solid" id="confirm-accept">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <p class="visually-hidden" id="live-region" aria-live="polite"></p>
+</body>
+</html>

@@ -1,0 +1,942 @@
+/* ==========================================================================
+   Student Study Planner - style.css
+
+   Sections:
+   1. Theme variables (edit colours here)
+   2. Reset and base styles
+   3. Layout helpers and buttons
+   4. Header
+   5. Dashboard
+   6. Assignment form
+   7. Search, filters and assignment list
+   8. Empty state, confirmation dialog and footer
+   9. Responsive, motion and print rules
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Theme variables
+   Change the colours in :root for light mode and in [data-theme="dark"]
+   for dark mode. Every rule below uses these variables.
+   -------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces and text */
+  --bg: #f3f5fb;
+  --surface: #ffffff;
+  --surface-muted: #eef1f8;
+  --text: #1b2233;
+  --text-muted: #556075;
+  --border: #d5dde9;
+  --control-border: #768198;
+
+  /* Brand colours */
+  --accent: #4f46e5;
+  --accent-contrast: #ffffff;
+  --accent-soft: #eceafe;
+
+  /* Status colours */
+  --success: #137347;
+  --success-soft: #e6f6ee;
+  --success-border: #4e9876;
+  --warning: #855500;
+  --warning-soft: #fff4dc;
+  --warning-border: #c98e26;
+  --danger: #b42318;
+  --danger-contrast: #ffffff;
+  --danger-soft: #fdecea;
+
+  /* Focus ring */
+  --focus: #1d4ed8;
+
+  /* Layout */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 10px 26px rgba(24, 35, 70, 0.07);
+  --max-width: 1120px;
+  --header-gradient: linear-gradient(135deg, #eef0ff 0%, #f7f5ff 50%, #eaf6ff 100%);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0e121b;
+  --surface: #171d2a;
+  --surface-muted: #202838;
+  --text: #e8ecf6;
+  --text-muted: #a8b2c6;
+  --border: #2b3448;
+  --control-border: #68758f;
+
+  --accent: #9a9bf9;
+  --accent-contrast: #121524;
+  --accent-soft: #262a4a;
+
+  --success: #74e0a9;
+  --success-soft: #163326;
+  --success-border: #499c74;
+  --warning: #ffc46b;
+  --warning-soft: #362913;
+  --warning-border: #a3742c;
+  --danger: #ff9a90;
+  --danger-contrast: #121524;
+  --danger-soft: #3a1f21;
+
+  --focus: #93c5fd;
+
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  --header-gradient: linear-gradient(135deg, #1b2140 0%, #171b2c 50%, #12202f 100%);
+}
+
+/* --------------------------------------------------------------------------
+   2. Reset and base styles
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The hidden attribute must always win, even on flex or grid elements. */
+[hidden] {
+  display: none !important;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Clear keyboard focus indicator on every interactive element. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Layout helpers and buttons
+   -------------------------------------------------------------------------- */
+
+.wrap {
+  width: min(100% - 2rem, var(--max-width));
+  margin-inline: auto;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+.section-heading {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-align: center;
+  white-space: nowrap;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.button:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button-primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.button-secondary {
+  background: var(--surface-muted);
+  color: var(--text);
+  border-color: var(--control-border);
+}
+
+.button-ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--control-border);
+}
+
+.button-danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: currentColor;
+}
+
+.button-danger:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+.button-danger-solid {
+  background: var(--danger);
+  color: var(--danger-contrast);
+}
+
+.button-danger-solid:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+.button-complete {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+.button-complete:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px var(--success-soft);
+  border-color: var(--success);
+}
+
+.button-small {
+  min-height: 38px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+}
+
+/* --------------------------------------------------------------------------
+   4. Header
+   -------------------------------------------------------------------------- */
+
+.site-header {
+  padding: 2.25rem 0;
+  background: var(--header-gradient);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.header-text {
+  max-width: 44rem;
+}
+
+.eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1 {
+  margin-top: 0.35rem;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  letter-spacing: -0.025em;
+}
+
+.tagline {
+  margin-top: 0.65rem;
+  color: var(--text-muted);
+  max-width: 60ch;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow: var(--shadow);
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+}
+
+.theme-toggle-icon {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+main.wrap {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 0.92rem;
+}
+
+.notice-text {
+  flex: 1 1 20rem;
+}
+
+.notice-dismiss {
+  border-color: currentColor;
+  color: var(--warning);
+}
+
+/* --------------------------------------------------------------------------
+   5. Dashboard
+   -------------------------------------------------------------------------- */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.stat-card {
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--stat-colour, var(--accent));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.stat-card[data-stat="completed"] { --stat-colour: var(--success); }
+.stat-card[data-stat="upcoming"] { --stat-colour: var(--accent); }
+.stat-card[data-stat="overdue"] { --stat-colour: var(--danger); }
+
+.stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  margin-top: 0.2rem;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-hint {
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.progress-card {
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.progress-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.progress-header h3 {
+  font-size: 1rem;
+}
+
+.progress-text {
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  height: 12px;
+  margin-top: 0.75rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--control-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+.progress-hint {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   6. Assignment form
+   -------------------------------------------------------------------------- */
+
+.form-card {
+  margin-top: 2rem;
+}
+
+.form-card.is-editing {
+  border-color: var(--accent);
+}
+
+.form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.editing-badge {
+  --badge-hue: 243;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.char-count {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.required {
+  color: var(--danger);
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 84px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"],
+input[aria-invalid="true"]:focus,
+select[aria-invalid="true"]:focus,
+textarea[aria-invalid="true"]:focus {
+  border-color: var(--danger);
+}
+
+.field-error {
+  font-size: 0.82rem;
+  color: var(--danger);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-top: 1.1rem;
+}
+
+/* --------------------------------------------------------------------------
+   7. Search, filters and assignment list
+   -------------------------------------------------------------------------- */
+
+.assignments {
+  margin-top: 2rem;
+}
+
+.list-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.list-count {
+  margin-top: 0.2rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(190px, 2fr) repeat(4, minmax(118px, 1fr)) auto;
+  gap: 0.75rem 0.85rem;
+  align-items: end;
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: flex-end;
+}
+
+.toolbar-actions .button-small {
+  min-height: 44px;
+}
+
+.assignment-list {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.assignment {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.assignment[data-deadline="overdue"] { border-left-color: var(--danger); }
+.assignment[data-deadline="today"] { border-left-color: var(--warning); }
+.assignment[data-deadline="upcoming"] { border-left-color: var(--accent); }
+.assignment[data-deadline="done"] { border-left-color: var(--success); }
+
+.assignment.is-completed {
+  background: var(--surface-muted);
+}
+
+.assignment.is-editing {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.assignment-main {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.assignment-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.assignment-title {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.assignment.is-completed .assignment-title {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.assignment-deadline {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.assignment-notes {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assignment-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+/* Colour-coded badges.
+   Each badge gets a hue (0-360) and the colours are calculated from it.
+   Light mode: light tint background with dark text.
+   Dark mode: dark tint background with light text. */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  background: hsl(var(--badge-hue, 220), 70%, 95%);
+  color: hsl(var(--badge-hue, 220), 55%, 28%);
+  border: 1px solid hsl(var(--badge-hue, 220), 55%, 86%);
+}
+
+[data-theme="dark"] .badge {
+  background: hsl(var(--badge-hue, 220), 45%, 20%);
+  color: hsl(var(--badge-hue, 220), 85%, 84%);
+  border-color: hsl(var(--badge-hue, 220), 40%, 32%);
+}
+
+/* Subject hues */
+.badge[data-subject="maths"] { --badge-hue: 232; }
+.badge[data-subject="english"] { --badge-hue: 285; }
+.badge[data-subject="science"] { --badge-hue: 190; }
+.badge[data-subject="history"] { --badge-hue: 24; }
+.badge[data-subject="geography"] { --badge-hue: 145; }
+.badge[data-subject="languages"] { --badge-hue: 322; }
+.badge[data-subject="computing"] { --badge-hue: 208; }
+.badge[data-subject="arts"] { --badge-hue: 340; }
+.badge[data-subject="other"] { --badge-hue: 220; }
+
+/* Priority hues */
+.badge[data-priority="high"] { --badge-hue: 0; }
+.badge[data-priority="medium"] { --badge-hue: 36; }
+.badge[data-priority="low"] { --badge-hue: 152; }
+
+/* Deadline hues */
+.badge[data-deadline="overdue"] { --badge-hue: 0; }
+.badge[data-deadline="today"] { --badge-hue: 32; }
+.badge[data-deadline="upcoming"] { --badge-hue: 214; }
+.badge[data-deadline="done"] { --badge-hue: 152; }
+
+/* --------------------------------------------------------------------------
+   8. Empty state, confirmation dialog and footer
+   -------------------------------------------------------------------------- */
+
+.empty-state {
+  margin-top: 1rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--control-border);
+  border-radius: var(--radius);
+}
+
+.empty-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.empty-text {
+  max-width: 46ch;
+  margin: 0.35rem auto 1rem;
+  color: var(--text-muted);
+}
+
+.confirm-dialog {
+  width: min(100% - 2rem, 440px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.confirm-dialog::backdrop {
+  background: rgba(14, 18, 27, 0.58);
+}
+
+.confirm-content {
+  padding: 1.5rem;
+}
+
+.confirm-message {
+  margin-top: 0.65rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-top: 1.35rem;
+}
+
+.site-footer {
+  padding: 1.5rem 0 2.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   9. Responsive, motion and print rules
+   -------------------------------------------------------------------------- */
+
+/* Tablets */
+@media (max-width: 980px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .toolbar .field-search,
+  .toolbar-actions {
+    grid-column: 1 / -1;
+  }
+
+  .toolbar-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Small tablets and large phones */
+@media (max-width: 720px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .assignment {
+    flex-direction: column;
+  }
+
+  .assignment-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .button-small {
+    min-height: 44px;
+  }
+}
+
+/* Phones */
+@media (max-width: 560px) {
+  .site-header {
+    padding: 1.75rem 0;
+  }
+
+  .toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 1.15rem;
+  }
+
+  .stat-card {
+    padding: 0.85rem 0.95rem;
+  }
+
+  .stat-value {
+    font-size: 1.7rem;
+  }
+}
+
+/* Very narrow viewports */
+@media (max-width: 360px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Respect users who prefer less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill,
+  .button {
+    transition: none;
+  }
+}
+
+/* Clean print layout for students who print their study list. */
+@media print {
+  .skip-link,
+  .theme-toggle,
+  .notice,
+  .form-card,
+  .toolbar,
+  #clear-completed,
+  .assignment-actions,
+  .confirm-dialog {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .site-header {
+    background: none;
+    padding: 0 0 1rem;
+  }
+
+  .card,
+  .stat-card,
+  .progress-card,
+  .assignment {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
